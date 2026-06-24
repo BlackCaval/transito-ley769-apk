@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<title>Código de Tránsito - Ley 769 de 2002</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#1a1a2e;--card:#16213e;--card2:#0f3460;
+    --red:#e94560;--green:#4ecca3;--yellow:#ffcc00;--blue:#a0c0ff;
+    --text:#ffffff;--muted:#a0a0b0;--dim:#606080;
+  }
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;overflow:hidden}
+  .screen{display:none;height:100%;flex-direction:column;overflow:hidden}
+  .screen.active{display:flex}
+
+  /* ── MENU ── */
+  #menu{align-items:center;justify-content:center;padding:20px;gap:10px}
+  .menu-icon{font-size:52px;margin-bottom:4px}
+  .menu-title{font-size:22px;font-weight:700;color:var(--red);text-align:center}
+  .menu-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:10px}
+  .card{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:400px}
+  .card-label{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
+  .btn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .btn{border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;padding:12px 18px;transition:.15s}
+  .btn-red{background:var(--red);color:#fff}
+  .btn-blue{background:var(--card2);color:var(--blue)}
+  .btn-green{background:#1a4a2e;color:var(--green)}
+  .btn-all{background:var(--card2);color:var(--blue);width:100%;margin-top:8px}
+  .menu-footer{font-size:11px;color:var(--dim);text-align:center;margin-top:8px}
+
+  /* ── TEST ── */
+  #test{overflow:hidden}
+  .topbar{background:var(--card);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+  .topbar-prog{font-size:12px;color:var(--muted)}
+  .topbar-score{font-size:13px;font-weight:700;color:var(--green)}
+  .progress{height:4px;background:#2a2a4e;flex-shrink:0}
+  .progress-bar{height:100%;background:var(--green);transition:width .3s}
+  .question-scroll{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+  .q-num{font-size:11px;color:var(--dim);margin-bottom:4px}
+  .q-text{font-size:15px;line-height:1.5;margin-bottom:16px}
+  .option{background:var(--card);border-radius:12px;padding:14px 12px;margin-bottom:10px;cursor:pointer;border:2px solid transparent;transition:.15s;font-size:14px;line-height:1.4;display:flex;align-items:flex-start;gap:10px}
+  .option-letter{font-weight:700;color:var(--red);flex-shrink:0;font-size:15px}
+  .option:active{opacity:.8}
+  .option.correct{background:#1a4a2e;border-color:var(--green)}
+  .option.correct .option-letter{color:var(--green)}
+  .option.wrong{background:#4a1a1a;border-color:var(--red)}
+  .option.wrong .option-letter{color:var(--red)}
+  .option.disabled{cursor:default;opacity:.6}
+  .option.correct.disabled,.option.wrong.disabled{opacity:1}
+  .explicacion{background:#1e1a00;border-left:3px solid var(--yellow);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--yellow);line-height:1.5;margin-top:4px;display:none}
+  .explicacion.show{display:block}
+  .btn-next{background:var(--red);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;width:100%;padding:14px;cursor:pointer;flex-shrink:0;margin:0;display:none}
+  .btn-next.show{display:block}
+  .bottom-bar{padding:10px 14px;background:var(--bg);flex-shrink:0;display:flex;gap:8px}
+  .btn-exit{background:var(--card);color:var(--muted);border:none;border-radius:10px;font-size:13px;padding:10px 14px;cursor:pointer}
+
+  /* ── RESULTADO ── */
+  #resultado{align-items:center;justify-content:center;padding:20px;text-align:center;gap:8px}
+  .res-emoji{font-size:60px}
+  .res-title{font-size:20px;font-weight:700}
+  .res-pct{font-size:64px;font-weight:900;line-height:1}
+  .res-detail{font-size:14px;color:var(--muted)}
+  .res-msg{font-size:13px;font-style:italic;margin:4px 0 12px}
+  .res-btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
+
+  /* ── REVISIÓN ── */
+  #revision{overflow:hidden}
+  .rev-header{background:var(--card);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+  .rev-title{font-size:16px;font-weight:700}
+  .rev-scroll{flex:1;overflow-y:auto;padding:10px 12px;-webkit-overflow-scrolling:touch}
+  .rev-card{border-radius:12px;padding:12px;margin-bottom:10px}
+  .rev-card.ok{background:#1a4a2e}
+  .rev-card.fail{background:#4a1a1a}
+  .rev-label{font-size:12px;font-weight:700;margin-bottom:4px}
+  .rev-label.ok{color:var(--green)}
+  .rev-label.fail{color:var(--red)}
+  .rev-q{font-size:13px;margin-bottom:6px;line-height:1.4}
+  .rev-ans{font-size:12px;margin-bottom:2px}
+  .rev-ans.wrong-ans{color:#ff8080}
+  .rev-ans.right-ans{color:var(--green);font-weight:600}
+  .rev-exp{font-size:11px;color:var(--yellow);margin-top:4px;line-height:1.4;border-left:2px solid var(--yellow);padding-left:6px}
+
+  /* ── ESTADÍSTICAS ── */
+  #estadisticas{align-items:center;padding:20px;gap:0;overflow-y:auto}
+  .stats-title{font-size:20px;font-weight:700;margin-bottom:16px;text-align:center}
+  .stats-card{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:400px;margin-bottom:16px}
+  .stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #2a2a4e}
+  .stat-row:last-child{border-bottom:none}
+  .stat-label{font-size:14px;color:var(--muted)}
+  .stat-val{font-size:18px;font-weight:700}
+
+  /* scrollbar */
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#2a2a4e;border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ══ MENÚ ══ -->
+<div id="menu" class="screen active">
+  <div class="menu-icon">🚦</div>
+  <div class="menu-title">Código Nacional de Tránsito</div>
+  <div class="menu-sub">Ley 769 de 2002 — Colombia</div>
+  <div class="card">
+    <div class="card-label">¿Cuántas preguntas quieres?</div>
+    <div class="btn-row">
+      <button class="btn btn-red" onclick="iniciarTest(10)">10</button>
+      <button class="btn btn-red" onclick="iniciarTest(20)">20</button>
+      <button class="btn btn-red" onclick="iniciarTest(30)">30</button>
+    </div>
+    <button class="btn btn-all" onclick="iniciarTest(100)">Todas las preguntas (100)</button>
+  </div>
+  <button class="btn btn-blue" style="max-width:400px;width:100%" onclick="mostrarEstadisticas()">📊 Ver estadísticas</button>
+  <div class="menu-footer" id="menu-footer">Banco: 100 preguntas · Ley 769 de 2002</div>
+</div>
+
+<!-- ══ TEST ══ -->
+<div id="test" class="screen">
+  <div class="topbar">
+    <span class="topbar-prog" id="prog-label">Pregunta 1 de 10</span>
+    <span class="topbar-score" id="score-label">✓ 0</span>
+  </div>
+  <div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+  <div class="question-scroll" id="question-scroll">
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div id="options-container"></div>
+    <div class="explicacion" id="explicacion"></div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn-exit" onclick="salir()">✕ Salir</button>
+    <button class="btn-next" id="btn-next" onclick="siguiente()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- ══ RESULTADO ══ -->
+<div id="resultado" class="screen">
+  <div class="res-emoji" id="res-emoji"></div>
+  <div class="res-title">Resultado del Test</div>
+  <div class="res-pct" id="res-pct"></div>
+  <div class="res-detail" id="res-detail"></div>
+  <div class="res-msg" id="res-msg"></div>
+  <div class="res-btns">
+    <button class="btn btn-blue" style="padding:14px" onclick="mostrarRevision()">🔍 Revisar respuestas</button>
+    <button class="btn btn-red" style="padding:14px" onclick="mostrarMenu()">🔄 Nuevo test</button>
+  </div>
+</div>
+
+<!-- ══ REVISIÓN ══ -->
+<div id="revision" class="screen">
+  <div class="rev-header">
+    <span class="rev-title">Revisión de respuestas</span>
+    <button class="btn btn-red" style="padding:8px 14px;font-size:13px" onclick="mostrarMenu()">← Menú</button>
+  </div>
+  <div class="rev-scroll" id="rev-scroll"></div>
+</div>
+
+<!-- ══ ESTADÍSTICAS ══ -->
+<div id="estadisticas" class="screen">
+  <div class="stats-title">📊 Estadísticas</div>
+  <div class="stats-card" id="stats-content"></div>
+  <button class="btn btn-red" style="max-width:400px;width:100%;padding:14px" onclick="mostrarMenu()">← Volver al menú</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// BANCO DE PREGUNTAS — Ley 769 de 2002
+// ════════════════════════════════════════════════════════════
+const PREGUNTAS = [
+  {p:"Según el Art. 106, ¿cuál es la velocidad máxima en vías urbanas?",o:["60 km/h, salvo señal que indique distinta","50 km/h en toda vía urbana","80 km/h en avenidas principales","40 km/h"],c:0,e:"Art. 106: 'En vías urbanas las velocidades máximas serán de sesenta (60) kilómetros por hora excepto cuando las autoridades competentes por medio de señales indiquen velocidades distintas.'"},
+  {p:"Según el Art. 107, ¿cuál es la velocidad máxima en zonas rurales?",o:["100 km/h","120 km/h","80 km/h","60 km/h"],c:2,e:"Art. 107: 'La velocidad máxima permitida en zonas rurales será de ochenta (80) kilómetros por hora.' En autopistas con condiciones especiales se pueden autorizar hasta 100 km/h."},
+  {p:"Según el Art. 74, ¿a qué velocidad máxima deben reducir en zonas escolares y residenciales?",o:["20 km/h","40 km/h","30 km/h","50 km/h"],c:2,e:"Art. 74: 'Los conductores deben reducir la velocidad a treinta (30) kilómetros por hora' en lugares de concentración de personas, zonas residenciales y zonas escolares."},
+  {p:"Según el Art. 108, ¿cuál es la separación mínima entre vehículos circulando a 60-80 km/h?",o:["10 metros","20 metros","25 metros","30 metros"],c:2,e:"Art. 108: Para velocidades entre 60 y 80 km/h la separación mínima es de veinticinco (25) metros."},
+  {p:"Según el Art. 108, ¿cuál es la separación mínima entre vehículos circulando a menos de 30 km/h?",o:["5 metros","8 metros","10 metros","15 metros"],c:2,e:"Art. 108: 'Para velocidades de hasta treinta (30) kilómetros por hora, diez (10) metros.'"},
+  {p:"Según el Art. 110, ¿qué color tienen las señales de tránsito transitorias?",o:["Amarillo","Verde","Naranja","Azul"],c:2,e:"Art. 110: 'Señales transitorias: Pueden ser reglamentarias, preventivas o informativas y serán de color naranja. Modifican transitoriamente el régimen normal de utilización de la vía.'"},
+  {p:"Según el Art. 111, ¿cuál es la primera prelación entre señales de tránsito?",o:["Semáforos","Señales verticales","Señales y órdenes de agentes de tránsito","Señales transitorias"],c:2,e:"Art. 111: El orden es: 1. Señales de agentes. 2. Señales transitorias. 3. Semáforos. 4. Señales verticales. 5. Señales horizontales."},
+  {p:"Según el Art. 118, ¿qué significa la luz roja intermitente del semáforo?",o:["Disminuir velocidad y continuar","Vía libre con atención","Se asimila a señal de PARE","Zona escolar activa"],c:2,e:"Art. 118 Par. 1: 'La señal intermitente roja se asimila a una señal de PARE.' La amarilla intermitente se usa para vías con prelación."},
+  {p:"Según el Art. 118, ante la luz amarilla del semáforo, ¿qué debe hacer el conductor?",o:["Acelerar para cruzar antes del rojo","No iniciar marcha ni incrementar velocidad; atención al cambio","Detenerse inmediatamente","Continuar normalmente"],c:1,e:"Art. 118: 'Amarilla: No debe iniciarse la marcha en luz amarilla, ni incrementarse la velocidad durante ese lapso.' Si ya está en la intersección, mantiene prelación."},
+  {p:"Según el Art. 64, al aproximarse un vehículo de emergencia con sirena, ¿qué hace el conductor?",o:["Acelerar para despejarse","Orillarse al costado derecho y detener el vehículo","Mantener velocidad y encender las cuatro direccionales","Detenerse solo si bloquea el paso"],c:1,e:"Art. 64: 'Todo conductor debe ceder el paso orillándose al costado derecho de la calzada o carril y deteniendo el movimiento del vehículo.'"},
+  {p:"Según el Art. 67, la señal manual para indicar giro a la DERECHA es:",o:["Brazo izquierdo extendido horizontalmente","Brazo izquierdo formando escuadra con mano hacia arriba","Brazo izquierdo formando escuadra con mano hacia abajo","Agitar la mano derecha"],c:1,e:"Art. 67: Para indicar cruce a la derecha: 'sacará el brazo izquierdo formando escuadra con la mano hacia arriba.' Mano abajo indica reducción de velocidad."},
+  {p:"Según el Art. 67, ¿con cuánta anticipación mínima se pone la señal direccional en carreteras?",o:["30 metros","50 metros","60 metros","100 metros"],c:2,e:"Art. 67 Par. 1: 'En carreteras o vías rápidas, la indicación deberá ponerse por lo menos con sesenta (60) metros de antelación al giro; en zonas urbanas, con treinta (30) metros.'"},
+  {p:"Según el Art. 70, en una pendiente donde dos vehículos en sentidos opuestos se encuentran, ¿cuál tiene prelación?",o:["El que baja","El que sube","El más grande","El que llegó primero"],c:1,e:"Art. 70: 'En las pendientes, tiene prelación el vehículo que sube.'"},
+  {p:"Según el Art. 70, en una glorieta, ¿quién tiene prelación?",o:["El que va a entrar","El que ya está dentro y en movimiento","El vehículo de mayor tamaño","El que viene por la derecha"],c:1,e:"Art. 70: 'Cuando un vehículo se encuentre dentro de una glorieta, tiene prelación sobre los que van a entrar a ella, siempre y cuando esté en movimiento.'"},
+  {p:"Según el Art. 73, ¿en cuáles lugares está prohibido adelantar?",o:["Solo en curvas y pendientes","En intersecciones, línea continua, curvas, pendientes, visibilidad desfavorable, paso peatonal, vía férrea, berma","Solo con línea amarilla continua","Solo de noche"],c:1,e:"Art. 73: Prohibido adelantar en intersecciones, tramos con línea continua, curvas o pendientes, visibilidad desfavorable, proximidades de pasos peatonales, intersecciones férreas, por la berma o por la derecha."},
+  {p:"Según el Art. 69, ¿cuándo está permitido el retroceso en vías públicas?",o:["Cuando no haya vehículos detrás","Solo en caso de estacionamiento o emergencia","Si se usa la señal de reversa","En vías de un solo carril"],c:1,e:"Art. 69: 'No se deben realizar maniobras de retroceso en las vías públicas, salvo en casos de estacionamiento o emergencia.'"},
+  {p:"Según el Art. 75, ¿a qué distancia mínima de la intersección se puede estacionar en vía urbana?",o:["2 metros","3 metros","5 metros","10 metros"],c:2,e:"Art. 75: En vías urbanas se podrá estacionar 'a una distancia mínima de cinco (5) metros de la intersección' y a no menos de 30 cm del andén."},
+  {p:"Según el Art. 76, ¿dónde está PERMITIDO estacionar?",o:["En andenes y zonas verdes","Frente a entradas de garajes","En zona de estacionamiento señalizado","Dentro de un cruce"],c:2,e:"Art. 76 lista los lugares prohibidos (andenes, vías arterias, cruces, puentes, frente a hidrantes, en curvas, doble fila, etc.). Solo está permitido donde la autoridad lo señale."},
+  {p:"Según el Art. 30, ¿cuántas señales triangulares reflectivas debe portar todo vehículo?",o:["Una","Dos señales triangulares reflectivas","Tres","Las que determine el conductor"],c:1,e:"Art. 30: El equipo obligatorio incluye 'Dos señales de carretera en forma de triángulo en material reflectivo.'"},
+  {p:"Según el Art. 30, ¿cuál NO hace parte del equipo mínimo obligatorio del vehículo?",o:["Extintor","Botiquín de primeros auxilios","Llanta de repuesto","Chaleco reflectivo del conductor"],c:3,e:"Art. 30: El equipo mínimo es: gato, cruceta, dos señales triangulares, botiquín, extintor, dos tacos, caja de herramientas, llanta de repuesto y linterna. El chaleco aplica a motociclistas (Art. 94)."},
+  {p:"Según el Art. 82, ¿los menores de qué edad NO pueden ir en el asiento delantero?",o:["5 años","8 años","10 años","12 años"],c:2,e:"Art. 82: 'Los menores de diez (10) años no podrán viajar en el asiento delantero del vehículo.'"},
+  {p:"Según el Art. 82, el cinturón de seguridad es obligatorio para:",o:["Solo el conductor","Conductor y pasajero delantero","Conductor y pasajeros de asientos delanteros en todas las vías","Solo en viajes intermunicipales"],c:2,e:"Art. 82: 'Es obligatorio el uso del cinturón de seguridad por parte del conductor y de los pasajeros ubicados en los asientos delanteros del vehículo en todas las vías del territorio nacional.'"},
+  {p:"Según el Art. 86, ¿desde qué hora es obligatorio tener encendidas las luces exteriores?",o:["Desde las 20:00 hasta las 5:00","Desde las 18:00 hasta las 6:00 del día siguiente","Desde las 19:00 hasta las 7:00","Solo entre las 0:00 y las 5:00"],c:1,e:"Art. 86: 'Todo vehículo automotor deberá tener encendidas las luces exteriores a partir de las dieciocho (18) horas hasta las seis (6) horas del día siguiente, y cuando las condiciones de visibilidad sean adversas.'"},
+  {p:"Según el Art. 94, ¿qué ocurre si un motociclista no usa el casco de seguridad?",o:["Multa de 15 SMDLV","Inmovilización del vehículo","Suspensión de la licencia","Multa de 4 SMDLV"],c:1,e:"Art. 94: 'La no utilización del casco de seguridad cuando corresponda dará lugar a la inmovilización del vehículo.'"},
+  {p:"Según el Art. 96, ¿qué identificación lleva el chaleco del conductor de motocicleta?",o:["Nombre del conductor","Número de la placa del vehículo en que transite","Número de la licencia","Nombre de la aseguradora"],c:1,e:"Art. 96: 'El conductor deberá portar siempre chaleco reflectivo identificado con el número de la placa del vehículo en que se transite.'"},
+  {p:"Según el Art. 51, ¿con qué periodicidad deben revisarse los vehículos de servicio PÚBLICO?",o:["Cada dos años","Anualmente","Cada tres años","Cada seis meses"],c:1,e:"Art. 51: 'Los vehículos de servicio público, escolar y de turismo, deben someterse anualmente a revisión técnico-mecánica, y los de servicio diferente al público cada dos años.'"},
+  {p:"Según el Art. 52, ¿cuándo se someten a la primera revisión de gases los vehículos nuevos?",o:["Al cumplir el primer año","Al cumplir dos (2) años de matrícula","Al cumplir tres años","No la hacen los primeros 5 años"],c:1,e:"Art. 52: 'Los vehículos nuevos se someterán a la primera revisión de gases al cumplir dos (2) años contados a partir de su año de matrícula.'"},
+  {p:"Según el Art. 131 D.1, ¿cuál es la sanción por conducir SIN haber obtenido la licencia?",o:["8 SMDLV e inmovilización","15 SMDLV","30 SMDLV e inmovilización hasta retiro por persona autorizada","4 SMDLV"],c:2,e:"Art. 131 D.1: Conducir sin licencia se sanciona con treinta (30) SMDLV. 'Además, el vehículo será inmovilizado hasta que sea retirado por persona autorizada con licencia.'"},
+  {p:"Según el Art. 131 D.5, conducir en estado de embriaguez implica, además de la multa de 30 SMDLV:",o:["Solo inmovilización","Suspensión de la licencia 8 meses a 1 año e inmovilización","Cancelación inmediata de la licencia","Multa adicional de 15 SMDLV"],c:1,e:"Art. 131 D.5: 'Al infractor se le suspenderá la licencia de conducción de ocho (8) meses a un (1) año.' Para conductores de servicio público, 1 a 2 años. El vehículo siempre se inmoviliza."},
+  {p:"Según el Art. 131 C.40, ¿cuál es la multa por usar el celular al conducir sin manos libres?",o:["4 SMDLV","8 SMDLV","15 SMDLV","30 SMDLV"],c:2,e:"Art. 131 C.40: 'Usar sistemas móviles de comunicación al momento de conducir, exceptuando si se utilizan con accesorios que permitan manos libres' se sanciona con quince (15) SMDLV."},
+  {p:"Según el Art. 124, ¿qué se entiende por 'reincidencia' en el Código de Tránsito?",o:["Cometer la misma falta dos veces en un año","Más de una falta en un período de seis meses","Acumular 3 comparendos en cualquier periodo","Cometer una falta grave por segunda vez"],c:1,e:"Art. 124 Par.: 'Se considera reincidencia el haber cometido más de una falta a las normas de tránsito en un periodo de seis meses.' La sanción es suspensión de licencia por 6 meses."},
+  {p:"Según el Art. 130, ¿qué ocurre con la multa si el infractor se fuga?",o:["Aumenta en un 50%","Se duplica","Se agrega suspensión de licencia","Se ordena captura"],c:1,e:"Art. 130: 'En caso de fuga se duplicará la multa.'"},
+  {p:"Según el Art. 122, ¿cuáles son los tipos de sanciones de la Ley 769?",o:["Solo multa e inmovilización","Amonestación, multa, suspensión, inmovilización, retención preventiva y cancelación definitiva de licencia","Solo multa y arresto","Multa, comparendo y suspensión"],c:1,e:"Art. 122: Tipos de sanciones: amonestación, multa, suspensión de licencia, suspensión/cancelación del permiso, inmovilización, retención preventiva y cancelación definitiva de la licencia."},
+  {p:"Según el Art. 104, ¿a qué vehículos está reservado el uso de sirenas?",o:["Todos los de servicio público","Solo a Policía y Ejército","Bomberos, ambulancias, recolectores de basura, socorro, emergencia, militares, policía y autoridades de tránsito","Vehículos particulares en emergencia"],c:2,e:"Art. 104: 'El uso de sirenas, luces intermitentes o de alta intensidad está reservado a los vehículos de bomberos, ambulancias, recolectores de basura, socorro, emergencia, fuerzas militares, policía y autoridades de tránsito.'"},
+  {p:"Según el Art. 85, ¿en qué condición debe estar el motor al abastecer combustible?",o:["En cualquier condición","Motor apagado","Motor en ralentí","No hay restricción para particulares"],c:1,e:"Art. 85: 'El aprovisionamiento de combustible a los vehículos debe hacerse con el motor apagado.'"},
+  {p:"Según el Art. 58, ¿cuál es la sanción para el peatón que incurra en las prohibiciones del Art. 58?",o:["Amonestación verbal","Un salario mínimo legal DIARIO vigente","Cinco salarios mínimos diarios","Arresto de 24 horas"],c:1,e:"Art. 58 Par. 2: 'Los peatones que queden incursos en las anteriores prohibiciones se harán acreedores a una multa de un salario mínimo legal diario vigente.'"},
+  {p:"Según el Art. 45, ¿cuántas placas llevan los vehículos automotores y dónde?",o:["Una placa trasera","Dos iguales: una delantera y una trasera","Una delantera y dos traseras","Tres placas"],c:1,e:"Art. 45: 'Los vehículos automotores llevarán dos (2) placas iguales: una en el extremo delantero y otra en el extremo trasero.' Las motocicletas solo llevan una placa trasera."},
+  {p:"Según el Art. 1, ¿cuáles son los principios rectores del Código Nacional de Tránsito?",o:["Seguridad, rapidez, comodidad y eficiencia","Seguridad de los usuarios, calidad, oportunidad, cubrimiento, libertad de acceso, plena identificación, libre circulación, educación y descentralización","Orden, disciplina, seguridad y respeto","Movilidad, accesibilidad, eficiencia y equidad"],c:1,e:"Art. 1: 'Los principios rectores de este código son: seguridad de los usuarios, calidad, oportunidad, cubrimiento, libertad de acceso, plena identificación, libre circulación, educación y descentralización.'"},
+  {p:"Según el Art. 1, ¿quién es la autoridad suprema de tránsito en Colombia?",o:["La Policía Nacional","El Ministerio de Transporte","Los Alcaldes Municipales","La Superintendencia de Puertos y Transporte"],c:1,e:"Art. 1: 'Le corresponde al Ministerio de Transporte como autoridad suprema de tránsito definir, orientar, vigilar e inspeccionar la ejecución de la política nacional en materia de tránsito.'"},
+  {p:"Según el Art. 2, ¿qué es la 'Alcoholemia'?",o:["Examen de laboratorio que determina alcohol en orina","Sistema para determinar alcohol en aire exhalado","Cantidad de alcohol que tiene una persona en su sangre","Examen que determina alcohol etílico en sangre"],c:2,e:"Art. 2: 'Alcoholemia: Cantidad de alcohol que tiene una persona en determinado momento en su sangre.' La alcoholometría es el examen que la determina; el alcohosensor detecta alcohol en aire exhalado."},
+  {p:"Según el Art. 2, ¿qué es el 'Alcohosensor'?",o:["Examen de laboratorio para alcohol en sangre","Sistema para determinar alcohol en aire exhalado","Prueba de orina para detectar alcohol","Dispositivo que mide concentración en sangre"],c:1,e:"Art. 2: 'Alcohosensor: Sistema para determinar alcohol en aire exhalado.'"},
+  {p:"Según el Art. 2, ¿cómo define la ley la 'Embriaguez'?",o:["Consumo de alcohol superior a 0.4 g/L","Estado de alteración transitoria de condiciones físicas y mentales causada por intoxicación aguda que no permite adecuada realización de actividades de riesgo","Presencia de cualquier alcohol en sangre","Consumo de bebidas antes de conducir"],c:1,e:"Art. 2: 'Embriaguez: Estado de alteración transitoria de las condiciones físicas y mentales, causada por intoxicación aguda que no permite una adecuada realización de actividades de riesgo.'"},
+  {p:"Según el Art. 2, ¿qué es un 'Comparendo'?",o:["La multa económica por infracción","Orden formal de notificación para que el presunto contraventor se presente ante autoridad de tránsito","El certificado de revisión técnico-mecánica","El documento de propiedad del vehículo"],c:1,e:"Art. 2: 'Comparendo: Orden formal de notificación para que el presunto contraventor o implicado se presente ante la autoridad de tránsito por la comisión de una infracción.'"},
+  {p:"Según el Art. 2, ¿qué es una 'Infracción compleja'?",o:["La cometida en zona escolar","La que implica conducir ebrio","La que produce un daño material","La que conlleva suspensión de licencia"],c:2,e:"Art. 2: 'Infracción compleja: si se produce un daño material.' La simple es violación a la mera norma."},
+  {p:"Según el Art. 2, ¿qué es la 'Zona escolar'?",o:["Toda la manzana donde está el colegio","Parte de la vía frente al establecimiento que se extiende 50 metros al frente y a los lados del límite del establecimiento","100 metros alrededor de la institución","La vía de acceso principal al establecimiento"],c:1,e:"Art. 2: 'Zona escolar: Parte de la vía situada frente a un establecimiento de enseñanza y que se extiende cincuenta (50) metros al frente y a los lados del límite del establecimiento.'"},
+  {p:"Según el Art. 2, diferencia entre 'Ciclovía' y 'Ciclorruta':",o:["Son sinónimos","La ciclovía es permanente y la ciclorruta ocasional","La ciclovía es ocasional para bicicletas y peatones; la ciclorruta es exclusiva y permanente para bicicletas","La ciclorruta es solo para triciclos"],c:2,e:"Art. 2: 'Ciclovía: Vía destinada ocasionalmente para tránsito de bicicletas, triciclos y peatones.' 'Ciclorruta: Vía destinada al tránsito de bicicletas en forma exclusiva.'"},
+  {p:"Según el Art. 2, ¿qué es un 'Automóvil antiguo'?",o:["Con más de 20 años","Que haya cumplido 35 años y conserve especificaciones originales de fábrica","Que haya cumplido 50 años con clasificación internacional","Fabricado antes del año 2000"],c:1,e:"Art. 2: 'Automóvil antiguo: Automotor que haya cumplido 35 años y que conserve sus especificaciones y características originales de fábrica.' El clásico requiere 50 años."},
+  {p:"Según el Art. 2, ¿qué es una 'Autopista'?",o:["Cualquier vía de alta velocidad con más de dos carriles","Vía de calzadas separadas, cada una con 2+ carriles, control total de acceso y salida, intersecciones en desnivel y control de velocidades","Vía con peaje y velocidad máxima de 120 km/h","Cualquier vía nacional de doble calzada"],c:1,e:"Art. 2: 'Autopista: Vía de calzadas separadas, cada una con dos (2) o más carriles, control total de acceso y salida, con intersecciones en desnivel y con control de velocidades mínimas y máximas por carril.'"},
+  {p:"Según el Art. 2, ¿qué es la 'Prelación'?",o:["Velocidad máxima permitida","Prioridad o preferencia que tiene una vía o vehículo respecto a otras","Señal de obligatorio cumplimiento","Derecho exclusivo de vehículos de emergencia"],c:1,e:"Art. 2: 'Prelación: Prioridad o preferencia que tiene una vía o vehículo con respecto a otras vías u otros vehículos.'"},
+  {p:"Según el Art. 2, ¿qué es la 'Licencia de conducción'?",o:["Documento privado que habilita para conducir en la ciudad donde fue expedida","Documento público personal e intransferible expedido por autoridad competente, con validez en todo el territorio nacional","Permiso temporal expedido por organismos de tránsito","Certificado de aptitud expedido por el centro de enseñanza"],c:1,e:"Art. 2: 'Licencia de conducción: Documento público de carácter personal e intransferible expedido por autoridad competente, el cual autoriza a una persona para la conducción de vehículos con validez en todo el territorio nacional.'"},
+  {p:"Según el Art. 3, ¿cuál es la primera autoridad de tránsito en el orden jerárquico?",o:["La Policía Nacional","Los Gobernadores y Alcaldes","El Ministerio de Transporte","Los organismos de tránsito municipales"],c:2,e:"Art. 3: Las autoridades de tránsito en su orden: 1. Ministerio de Transporte. 2. Gobernadores y Alcaldes. 3. Organismos de tránsito departamentales/municipales. 4. Policía Nacional. 5. Inspectores. 6. Superintendencia de Puertos y Transporte."},
+  {p:"Según el Art. 26, ¿cuándo se CANCELA definitivamente la licencia de conducción?",o:["Por reincidir en la misma infracción en menos de un año","Por imposibilidad transitoria física para conducir","Por embriaguez por primera vez","Por reincidencia al ser encontrado conduciendo en estado de embriaguez"],c:3,e:"Art. 26: La licencia se cancela por 'Reincidencia al encontrarse conduciendo en estado de embriaguez o bajo el efecto de drogas alucinógenas.' La primera vez de embriaguez es suspensión."},
+  {p:"Según el Art. 28, ¿qué sistemas mínimos debe garantizar un vehículo para transitar?",o:["Solo frenos y luces","Frenos, dirección, suspensión, señales visuales y audibles, escape de gases; además llantas, vidrios y espejos en buen estado","Motor, frenos y dirección","Frenos, dirección y tapicería"],c:1,e:"Art. 28: Debe garantizarse 'el perfecto funcionamiento de frenos, del sistema de dirección, de suspensión, del sistema de señales visuales y audibles permitidas y del sistema de escape de gases; y demostrar un estado adecuado de llantas, vidrios de seguridad y espejos.'"},
+  {p:"Según el Art. 34, ¿puede circular un vehículo sin portar la licencia de tránsito?",o:["Sí, si porta el SOAT vigente","No, en ningún caso puede circular sin portar la licencia de tránsito","Sí, si es nuevo con menos de 30 días de compra","Sí, con la factura como sustituto"],c:1,e:"Art. 34: 'En ningún caso podrá circular un vehículo automotor sin portar la licencia de tránsito correspondiente.'"},
+  {p:"Según el Art. 42, ¿el SOAT es obligatorio para qué vehículos?",o:["Solo servicio público","Solo con más de 5 años de antigüedad","Para TODOS los vehículos que transiten en el territorio nacional","Solo los que transporten pasajeros"],c:2,e:"Art. 42: 'Para poder transitar en el territorio nacional todos los vehículos deben estar amparados por un seguro obligatorio vigente.'"},
+  {p:"Según el Art. 47, ¿en cuántos días hábiles debe inscribirse la compraventa de un vehículo ante el organismo de tránsito?",o:["30 días hábiles","45 días hábiles","60 días hábiles","90 días hábiles"],c:2,e:"Art. 47: 'La inscripción ante el organismo de tránsito deberá hacerse dentro de los sesenta (60) días hábiles siguientes a la adquisición del vehículo.'"},
+  {p:"Según el Art. 52, ¿necesitan revisión técnico-mecánica los vehículos extranjeros que ingresen por menos de 3 meses?",o:["Sí, dentro de los primeros 15 días","No, los de placas extranjeras que ingresen hasta por 3 meses no la requieren","Solo requieren revisión de gases","Sí, si el vehículo tiene más de 5 años"],c:1,e:"Art. 52 Par. 1: 'Los vehículos automotores de placas extranjeras, que ingresen temporalmente y hasta por tres (3) meses al país, no requerirán la revisión técnico-mecánica y de gases.'"},
+  {p:"Según el Art. 55, ¿cuál es la obligación general de toda persona en el tránsito?",o:["Solo conducir dentro de límites de velocidad","No obstaculizar, perjudicar ni poner en riesgo a las demás personas, y cumplir normas y señales","Obedecer solo los semáforos","Portar siempre documentos del vehículo"],c:1,e:"Art. 55: 'Toda persona que tome parte en el tránsito debe comportarse de forma que no obstaculice, perjudique o ponga en riesgo a las demás y debe conocer y cumplir las normas y señales de tránsito.'"},
+  {p:"Según el Art. 57, ¿cómo deben transitar los peatones por las vías públicas?",o:["Por cualquier zona","Por fuera de las zonas de vehículos; para cruzar: respetar señales y cerciorarse de que no hay peligro","Solo por andenes pavimentados","Por el costado derecho de la calzada"],c:1,e:"Art. 57: 'El tránsito de peatones se hará por fuera de las zonas destinadas al tránsito de vehículos. Cuando requiera cruzar, lo hará respetando las señales de tránsito y cerciorándose de que no existe peligro.'"},
+  {p:"Según el Art. 59, ¿quiénes deben ser acompañados por mayores de 16 años al cruzar vías?",o:["Solo menores de 6 años y ancianos","Personas con trastornos mentales, bajo efectos de alcohol/drogas, invidentes/sordomudos (salvo habilitados), menores de 6 años y ancianos","Solo menores de 12 años","Solo discapacitados físicamente"],c:1,e:"Art. 59: Deben acompañarse: quienes padezcan trastornos mentales, bajo influjo de alcohol/drogas, invidentes y sordomudos (salvo los habilitados), menores de seis (6) años y ancianos."},
+  {p:"Según el Art. 62, ¿qué grupos tienen derecho de paso que el conductor debe respetar?",o:["Solo ciclistas en competencia","Formaciones de tropas, desfiles, columnas de fuerza pública, procesiones, entierros, filas estudiantiles, manifestaciones y actividades deportivas","Solo grupos de más de 10 personas","Solo cortejos fúnebres y marchas militares"],c:1,e:"Art. 62: 'Todo conductor deberá respetar las formaciones de tropas, desfiles, columnas motorizadas de fuerza pública, procesiones, entierros, filas estudiantiles y las manifestaciones públicas y actividades deportivas.'"},
+  {p:"Según el Art. 65, ¿qué hace el conductor al detener su vehículo en vía pública?",o:["Apagar motor y retirar llaves","Usar señal luminosa intermitente, orillarse al lado derecho y no efectuar maniobras peligrosas","Solo orillarse al costado derecho","Colocar señales triangulares de emergencia"],c:1,e:"Art. 65: 'Al detener su vehículo en la vía pública, deberá utilizar la señal luminosa intermitente que corresponda, orillarse al lado derecho de la vía y no efectuar maniobras que pongan en peligro.'"},
+  {p:"Según el Art. 66, ¿a qué distancia mínima de la vía férrea debe permanecer el conductor?",o:["2 metros","3 metros","5 metros","10 metros"],c:2,e:"Art. 66: 'Todo conductor deberá permanecer a una distancia mínima de cinco (5) metros de la vía férrea.'"},
+  {p:"Según el Art. 68, en vía de TRES carriles doble sentido, ¿por cuáles carriles circula el conductor?",o:["Solo por el carril central","Por los carriles extremos de su derecha; el central solo en el sentido que señale la autoridad","Por cualquier carril","Por el carril izquierdo a altas velocidades"],c:1,e:"Art. 68: En vías de doble sentido de tres carriles: 'Los vehículos deberán transitar por los carriles extremos que queden a su derecha; el carril central sólo se utilizará en el sentido que señale la autoridad competente.'"},
+  {p:"Según el Art. 71, al poner en movimiento un vehículo estacionado, ¿qué debe hacer?",o:["Encender solo las luces de emergencia","Usar señal direccional, dar prelación a los vehículos en marcha y tomar precauciones para evitar choques","Tocar la bocina para advertir","Solo verificar espejo retrovisor"],c:1,e:"Art. 71: 'Al poner en movimiento un vehículo estacionado se utilizará la señal direccional respectiva, dando prelación a los demás vehículos en marcha y tomando las precauciones para evitar choques.'"},
+  {p:"Según el Art. 72, al remolcar en zona rural con cable, ¿cuál debe ser la distancia entre los dos vehículos?",o:["1 a 2 metros","3 a 4 metros","5 a 6 metros","No está establecida"],c:1,e:"Art. 72: 'Cuando el vehículo es halado por cable, la distancia entre los dos (2) vehículos debe estar entre tres (3) y cuatro (4) metros.' Los de más de 5 toneladas requieren barra especial."},
+  {p:"Según el Art. 72, ¿se permite el remolque nocturno sin grúa?",o:["Sí, si el remolcado tiene señales reflectivas","No, no se hará remolque en horas de la noche, excepto con grúas","Sí, si la distancia es menor de 5 km","Solo en carreteras secundarias"],c:1,e:"Art. 72: 'No se hará remolque en horas de la noche, excepto con grúas.' Tampoco se puede remolcar más de un vehículo a la vez."},
+  {p:"Según el Art. 77, en autopistas y zonas rurales, ¿dónde pueden estacionar los vehículos?",o:["En el carril derecho con cuatro direccionales","Únicamente por fuera de la vía, con señales reflectivas de día y luces de noche","En la berma sin restricciones","En cualquier lugar con visibilidad suficiente"],c:1,e:"Art. 77: 'En autopistas y zonas rurales, los vehículos podrán estacionarse únicamente por fuera de la vía colocando en el día señales reflectivas de peligro, y en la noche, luces de estacionamiento y señales luminosas de peligro.'"},
+  {p:"Según el Art. 79, ¿a qué distancia se colocan señales al reparar un vehículo en zona rural?",o:["10 metros","30 metros","Entre 50 y 100 metros adelante y atrás","200 metros en ambos sentidos"],c:2,e:"Art. 79: En perímetros rurales se deben colocar 'señales de peligro a distancia entre cincuenta (50) y cien (100) metros adelante y atrás del vehículo.'"},
+  {p:"Según el Art. 81, ¿en qué condición deben transitar las puertas del vehículo?",o:["Pueden ir semiabiertas si hay calor","Los vehículos deberán transitar siempre con todas sus puertas debidamente cerradas","Solo las delanteras deben estar cerradas","Solo aplica a servicio público"],c:1,e:"Art. 81: 'Los vehículos deberán transitar siempre con todas sus puertas debidamente cerradas.' Conducir con puertas abiertas es infracción tipo C (15 SMDLV)."},
+  {p:"Según el Art. 83, ¿está prohibido llevar pasajeros en la parte exterior del vehículo?",o:["No, si van sujetos","Sí, excepto vehículos de atención de incendios y recolección de basuras","Solo en autopistas","Solo aplica a servicio público"],c:1,e:"Art. 83: 'Ningún vehículo podrá llevar pasajeros en su parte exterior, salvo aquellos que por su naturaleza así lo requieran, como los vehículos de atención de incendios y recolección de basuras.'"},
+  {p:"Según el Art. 84, ¿qué hacen los demás vehículos cuando un bus escolar está recogiendo estudiantes?",o:["Adelantar por la izquierda con precaución","Detener su marcha para facilitar el paso del vehículo escolar o el ascenso/descenso","Tocar la bocina","Encender luces de cruce"],c:1,e:"Art. 84: 'Los demás vehículos que circulen por las vías de uso público, detendrán su marcha para facilitar el paso del vehículo de transporte escolar o para permitir el ascenso o descenso del estudiante.'"},
+  {p:"Según el Art. 87, ¿qué animales están permitidos en vehículos de servicio público de pasajeros?",o:["Animales pequeños en jaulas","Solo perros lazarillos","Ningún animal","Animales domésticos si van en el baúl"],c:1,e:"Art. 87: 'En los vehículos de servicio público de pasajeros no deben llevarse animales, salvo que se trate de perros lazarillos.'"},
+  {p:"Según el Art. 91, ¿en qué costado debe el conductor recoger o dejar pasajeros?",o:["Cualquier costado según el flujo","Al costado derecho de la vía, en sitios permitidos","En el costado izquierdo","En el separador vial si hay uno"],c:1,e:"Art. 91: 'Todo conductor debe recoger o dejar pasajeros en los sitios permitidos y al costado derecho de la vía.'"},
+  {p:"Según el Art. 94, ¿por dónde deben transitar bicicletas y motocicletas?",o:["Pueden usar el andén sin ciclorruta","Por la derecha de las vías a distancia no mayor de un (1) metro de la acera u orilla","Por el carril central","Por el carril izquierdo en vías de alta velocidad"],c:1,e:"Art. 94: Los conductores de bicicletas, motocicletas, etc., 'deben transitar por la derecha de las vías a distancia no mayor de un (1) metro de la acera u orilla.'"},
+  {p:"Según el Art. 94, ¿cuándo usan chaleco reflectivo los conductores de motos y bicicletas?",o:["Siempre a cualquier hora","Solo en carretera nacional","Entre las 18:00 y las 6:00 horas, y siempre que la visibilidad sea escasa","Solo de noche en rurales"],c:2,e:"Art. 94: 'Deben vestir chalecos o chaquetas reflectivas cuando se conduzca entre las 18:00 y las 6:00 horas del día siguiente, y siempre que la visibilidad sea escasa.'"},
+  {p:"Según el Art. 95, ¿qué luces llevan las bicicletas de noche?",o:["Solo luz delantera blanca","Dispositivos delanteros que proyecten luz blanca y traseros que reflejen luz roja","Solo reflectivos en las ruedas","Luces amarillas en ambos extremos"],c:1,e:"Art. 95: 'Cuando circulen en horas nocturnas, deben llevar dispositivos en la parte delantera que proyecten luz blanca, y en la parte trasera que reflecte luz roja.'"},
+  {p:"Según el Art. 90, ¿las luces interiores del bus de servicio público colectivo urbano deben estar encendidas de noche?",o:["Apagadas para no molestar","Encendidas durante todo el tiempo en que presta servicio entre las 18:00 y las 6:00 horas","Solo cuando el conductor lo decida","Solo en paraderos"],c:1,e:"Art. 90: 'En los vehículos de servicio público colectivo urbano, las luces interiores permanecerán encendidas durante todo el tiempo en que el vehículo esté prestando el servicio entre las dieciocho (18) horas y las seis (6) horas.'"},
+  {p:"Según el Art. 105, ¿cuál es la vía con mayor prelación en zonas urbanas?",o:["La autopista urbana","La vía de metro o metrovía","La vía arteria","La vía principal"],c:1,e:"Art. 105: La clasificación urbana por prelación inicia con: Vía de metro o metrovía, Vía troncal, Férreas, Autopistas, Arterias, Principales, Secundarias, Colectoras, Ordinarias, Locales, Privadas, Ciclorrutas, Peatonales."},
+  {p:"Según el Art. 116, ¿qué indica cuando un agente de tránsito muestra el frente o la espalda?",o:["Vía libre, puede continuar","Circulación cerrada, el conductor debe detenerse","Reducir velocidad","Ceder el paso al peatón"],c:1,e:"Art. 116: 'La espalda o el frente indican que está cerrada la circulación y el conductor deberá detenerse. Los flancos indican que la vía está libre.'"},
+  {p:"Según el Art. 123, ¿en qué consiste la sanción de 'Amonestación'?",o:["Multa leve de 2 SMDLV","Asistencia a cursos obligatorios de educación vial","Inmovilización por 24 horas","Advertencia escrita sin consecuencias"],c:1,e:"Art. 123: 'La amonestación consiste en la asistencia a cursos obligatorios de educación vial. El infractor que incumpla la citación al curso será sancionado con multa equivalente a cinco (5) salarios mínimos.'"},
+  {p:"Según el Art. 131 B.1 y B.2, ¿cuál es la multa por conducir sin llevar la licencia consigo, o con licencia vencida?",o:["4 SMDLV","8 SMDLV","15 SMDLV","30 SMDLV"],c:1,e:"Art. 131 B.1 y B.2: Conducir sin llevar la licencia consigo o con licencia vencida: multa de ocho (8) salarios mínimos legales diarios vigentes. Conducir sin haberla obtenido (D.1) es 30 SMDLV."},
+  {p:"Según el Art. 131 D.4, ¿qué sanción tiene no detenerse ante semáforo rojo o señal de PARE?",o:["8 SMDLV e inmovilización","15 SMDLV","30 SMDLV","Suspensión inmediata de licencia"],c:2,e:"Art. 131 D.4: 'No detenerse ante una luz roja o amarilla de semáforo, una señal de PARE o un semáforo intermitente en rojo' es infracción tipo D: treinta (30) SMDLV."},
+  {p:"Según el Art. 131 D.3, ¿qué sanción tiene transitar en sentido contrario a la vía?",o:["15 SMDLV","8 SMDLV","30 SMDLV","Inmovilización sin multa"],c:2,e:"Art. 131 D.3: 'Transitar en sentido contrario al estipulado para la vía, calzada o carril' es infracción tipo D: treinta (30) SMDLV."},
+  {p:"Según el Art. 131 C.6, ¿qué sanción tiene no usar el cinturón de seguridad?",o:["4 SMDLV","8 SMDLV","15 SMDLV","30 SMDLV"],c:2,e:"Art. 131 C.6: 'No utilizar el cinturón de seguridad por parte de los ocupantes del vehículo' es infracción tipo C: quince (15) SMDLV."},
+  {p:"Según el Art. 131 C.34, ¿qué sanción tiene no respetar el paso de peatones en sitio permitido?",o:["4 SMDLV","8 SMDLV","15 SMDLV","30 SMDLV"],c:2,e:"Art. 131 C.34: 'No respetar el paso de peatones que cruzan una vía en sitio permitido o no darles prelación en las franjas establecidas' es infracción tipo C: quince (15) SMDLV."},
+  {p:"Según el Art. 131 B.24, ¿qué sanción tiene llevar niños menores de 10 años en el asiento delantero?",o:["4 SMDLV","8 SMDLV","15 SMDLV","30 SMDLV"],c:1,e:"Art. 131 B.24: 'Llevar niños menores de diez (10) años en el asiento delantero' es infracción tipo B: ocho (8) SMDLV."},
+  {p:"Según el Art. 132, ¿qué ocurre con el pasajero sorprendido fumando en bus de servicio público?",o:["Solo advertencia verbal","Es obligado a abandonar el automotor y debe asistir a curso de seguridad vial","Multa de 8 SMDLV","El conductor recibe la sanción"],c:1,e:"Art. 132: 'El pasajero sorprendido fumando en un vehículo de servicio público, será obligado a abandonar el automotor y deberá asistir a un curso de seguridad vial.'"},
+  {p:"Según el Art. 135, ¿en cuántos días hábiles debe presentarse el infractor al recibir un comparendo?",o:["1 día hábil","3 días hábiles","5 días hábiles","10 días hábiles"],c:1,e:"Art. 135: 'Ordenará al infractor presentarse ante la autoridad de tránsito competente dentro de los tres (3) días hábiles siguientes.' Si no comparece, la multa aumenta hasta el doble."},
+  {p:"Según el Art. 136, ¿qué descuento obtiene el infractor que acepta la infracción dentro de los 3 días hábiles?",o:["Pagar 25% de la multa","Pagar 50% al organismo de tránsito y 25% al centro integral (asistiendo al curso)","Sin descuento","Pagar el 75%"],c:1,e:"Art. 136: El inculpado puede cancelar el 100% en 3 días, o 'cancelar el cincuenta por ciento (50%) al organismo de tránsito y un veinticinco por ciento (25%) al centro integral de atención' asistiendo al curso."},
+  {p:"Según el Art. 131 D.7, ¿qué sanción tiene adelantar en un túnel, puente o curva?",o:["8 SMDLV","15 SMDLV","30 SMDLV","Solo amonestación"],c:2,e:"Art. 131 D.7: 'Adelantar a otro vehículo en berma, túnel, puente, curva, pasos a nivel y cruces no regulados o al aproximarse a la cima de una cuesta' es infracción tipo D: treinta (30) SMDLV."},
+  {p:"Según el Art. 131 C.11, ¿qué sanción tiene no portar el equipo de prevención y seguridad?",o:["4 SMDLV","8 SMDLV","15 SMDLV","30 SMDLV"],c:2,e:"Art. 131 C.11: 'No portar el equipo de prevención y seguridad establecido en este código' es infracción tipo C: quince (15) SMDLV."},
+  {p:"Según el Art. 131 D.10, ¿qué sanción tiene no permitir el paso de vehículos de emergencia?",o:["8 SMDLV","15 SMDLV","30 SMDLV","Solo amonestación"],c:2,e:"Art. 131 D.10: 'No permitir el paso de los vehículos de emergencia' es infracción tipo D: treinta (30) SMDLV."},
+  {p:"Según el Art. 131 C.12, ¿qué sanción tiene abastecer combustible con el motor encendido?",o:["4 SMDLV","8 SMDLV","15 SMDLV","30 SMDLV"],c:2,e:"Art. 131 C.12: 'Proveer de combustible un vehículo automotor con el motor encendido' es infracción tipo C: quince (15) SMDLV."},
+  {p:"Según el Art. 131 C.2, ¿qué sanción tiene estacionar en sitios prohibidos?",o:["4 SMDLV e inmovilización","8 SMDLV","15 SMDLV","30 SMDLV"],c:2,e:"Art. 131 C.2: 'Estacionar un vehículo en sitios prohibidos' es infracción tipo C: quince (15) SMDLV."},
+  {p:"Según el Art. 131 D.2, conducir sin SOAT implica, además de la multa de 30 SMDLV:",o:["Solo la multa","La multa y el vehículo será inmovilizado","Suspensión de licencia por 6 meses","15 SMDLV sin inmovilización"],c:1,e:"Art. 131 D.2: 'Conducir sin portar los seguros ordenados por la ley. Además, el vehículo será inmovilizado.'"}
+];
+
+// ════════════════════════════════════════════════════════════
+// LÓGICA DE LA APLICACIÓN
+// ════════════════════════════════════════════════════════════
+let preguntasTest=[], indicePregunta=0, correctas=0, respuestasUsuario=[];
+
+function cargarStats(){
+  try{ return JSON.parse(localStorage.getItem('stats_ley769')||'{"tests":0,"total":0,"correctas":0,"mejor":0}'); }
+  catch(e){ return {tests:0,total:0,correctas:0,mejor:0}; }
+}
+function guardarStats(s){ localStorage.setItem('stats_ley769',JSON.stringify(s)); }
+
+function mostrarPantalla(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function mostrarMenu(){ mostrarPantalla('menu'); }
+function mostrarEstadisticas(){
+  const s=cargarStats();
+  const prom=s.total>0?Math.round(s.correctas/s.total*100):0;
+  document.getElementById('stats-content').innerHTML=`
+    <div class="stat-row"><span class="stat-label">Tests realizados</span><span class="stat-val" style="color:var(--green)">${s.tests}</span></div>
+    <div class="stat-row"><span class="stat-label">Preguntas respondidas</span><span class="stat-val" style="color:var(--blue)">${s.total}</span></div>
+    <div class="stat-row"><span class="stat-label">Respuestas correctas</span><span class="stat-val" style="color:var(--green)">${s.correctas}</span></div>
+    <div class="stat-row"><span class="stat-label">Promedio histórico</span><span class="stat-val" style="color:var(--yellow)">${prom}%</span></div>
+    <div class="stat-row"><span class="stat-label">Mejor puntaje</span><span class="stat-val" style="color:var(--red)">${s.mejor}%</span></div>`;
+  mostrarPantalla('estadisticas');
+}
+
+function iniciarTest(n){
+  const shuffled=[...PREGUNTAS].sort(()=>Math.random()-0.5);
+  preguntasTest=shuffled.slice(0,Math.min(n,PREGUNTAS.length));
+  indicePregunta=0; correctas=0; respuestasUsuario=[];
+  mostrarPantalla('test');
+  mostrarPregunta();
+}
+
+function mostrarPregunta(){
+  const p=preguntasTest[indicePregunta], total=preguntasTest.length;
+  document.getElementById('prog-label').textContent=`Pregunta ${indicePregunta+1} de ${total}`;
+  document.getElementById('score-label').textContent=`✓ ${correctas}`;
+  document.getElementById('progress-bar').style.width=(indicePregunta/total*100)+'%';
+  document.getElementById('q-num').textContent=`Pregunta ${indicePregunta+1}`;
+  document.getElementById('q-text').textContent=p.p;
+  document.getElementById('explicacion').className='explicacion';
+  document.getElementById('explicacion').textContent='';
+  const esUltima=indicePregunta===total-1;
+  const btn=document.getElementById('btn-next');
+  btn.className='btn-next';
+  btn.textContent=esUltima?'Ver resultados →':'Siguiente →';
+  const cont=document.getElementById('options-container');
+  cont.innerHTML='';
+  p.o.forEach((op,i)=>{
+    const div=document.createElement('div');
+    div.className='option';
+    div.innerHTML=`<span class="option-letter">${'ABCD'[i]}.</span><span>${op}</span>`;
+    div.onclick=()=>responder(i);
+    cont.appendChild(div);
+  });
+  document.getElementById('question-scroll').scrollTop=0;
+}
+
+function responder(sel){
+  const opciones=document.querySelectorAll('.option');
+  if(opciones[sel].classList.contains('disabled')) return;
+  const p=preguntasTest[indicePregunta];
+  const ok=sel===p.c;
+  if(ok) correctas++;
+  respuestasUsuario.push(sel);
+  opciones.forEach((op,i)=>{
+    op.classList.add('disabled');
+    if(i===p.c) op.classList.add('correct');
+    else if(i===sel) op.classList.add('wrong');
+  });
+  const exp=document.getElementById('explicacion');
+  exp.textContent='💡 '+p.e;
+  exp.className='explicacion show';
+  document.getElementById('score-label').textContent=`✓ ${correctas}`;
+  document.getElementById('btn-next').className='btn-next show';
+}
+
+function siguiente(){
+  indicePregunta++;
+  if(indicePregunta<preguntasTest.length){
+    mostrarPregunta();
+  } else {
+    const total=preguntasTest.length;
+    const pct=Math.round(correctas/total*100);
+    const s=cargarStats();
+    s.tests++; s.total+=total; s.correctas+=correctas;
+    if(pct>s.mejor) s.mejor=pct;
+    guardarStats(s);
+    let emoji,msg,color;
+    if(pct>=80){emoji='🏆';msg='¡Excelente! Estás listo para el examen.';color='var(--green)';}
+    else if(pct>=60){emoji='📚';msg='Bien, pero puedes mejorar. ¡Sigue estudiando!';color='var(--yellow)';}
+    else{emoji='🔄';msg='Necesitas repasar más. ¡No te rindas!';color='var(--red)';}
+    document.getElementById('res-emoji').textContent=emoji;
+    document.getElementById('res-pct').textContent=pct+'%';
+    document.getElementById('res-pct').style.color=color;
+    document.getElementById('res-detail').textContent=`${correctas} de ${total} respuestas correctas`;
+    document.getElementById('res-msg').textContent=msg;
+    document.getElementById('res-msg').style.color=color;
+    mostrarPantalla('resultado');
+  }
+}
+
+function salir(){ if(confirm('¿Salir del test? Se perderá el progreso.')) mostrarMenu(); }
+
+function mostrarRevision(){
+  const cont=document.getElementById('rev-scroll');
+  cont.innerHTML='';
+  preguntasTest.forEach((p,i)=>{
+    const sel=respuestasUsuario[i], ok=sel===p.c;
+    const div=document.createElement('div');
+    div.className='rev-card '+(ok?'ok':'fail');
+    let html=`<div class="rev-label ${ok?'ok':'fail'}">${ok?'✅':'❌'} Pregunta ${i+1}</div>`;
+    html+=`<div class="rev-q">${p.p}</div>`;
+    if(!ok) html+=`<div class="rev-ans wrong-ans">Tu respuesta: ${'ABCD'[sel]}. ${p.o[sel]}</div>`;
+    html+=`<div class="rev-ans right-ans">Correcta: ${'ABCD'[p.c]}. ${p.o[p.c]}</div>`;
+    html+=`<div class="rev-exp">💡 ${p.e}</div>`;
+    div.innerHTML=html;
+    cont.appendChild(div);
+  });
+  mostrarPantalla('revision');
+}
+</script>
+</body>
+</html>

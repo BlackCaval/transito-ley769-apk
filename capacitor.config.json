@@ -1,0 +1,14 @@
+{
+  "appId": "com.transito.ley769",
+  "appName": "Código de Tránsito",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "buildOptions": {
+      "keystorePath": null,
+      "keystoreAlias": null
+    }
+  }
+}

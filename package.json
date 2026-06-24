@@ -1,0 +1,15 @@
+{
+  "name": "transito-quiz",
+  "version": "1.0.0",
+  "description": "Quiz Código Nacional de Tránsito - Ley 769 de 2002",
+  "scripts": {
+    "build": "echo 'Static HTML app - no build needed'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
